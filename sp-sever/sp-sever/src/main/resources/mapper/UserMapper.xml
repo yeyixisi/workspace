@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.UserMapper">
+    <select id="getNickNameByUsername" parameterType="java.lang.String"
+            resultType="java.lang.String">
+        select nickname from user where username=#{username}
+    </select>
+    <select id="getUserIdByUsername" parameterType="java.lang.String"
+            resultType="Integer">
+        select user_id from user where username=#{username}
+    </select>
+    <select id="getUserById" parameterType="Integer"
+            resultType="com.example.spsever.domain.User">
+        select * from user where user_id=#{uid}
+    </select>
+    <select id="getUser" parameterType="java.lang.String"
+            resultType="com.example.spsever.domain.User">
+        SELECT * FROM user WHERE username LIKE CONCAT('%', #{username}, '%')
+    </select>
+    <insert id="requestFriend" parameterType="com.example.spsever.domain.Friend">
+        insert into friends (requester_id,acceptor_id)
+        VALUES (#{requester_id},#{acceptor_id})
+    </insert>
+    <insert id="addUser" parameterType="com.example.spsever.domain.User" useGeneratedKeys="true" keyProperty="user_id">
+        insert into user (username, password)
+        VALUES (#{username}, #{password})
+    </insert>
+    <update id="addFriend">
+        UPDATE friends
+        SET bi_directional = true
+        WHERE
+            (requester_id = #{user1} AND acceptor_id = #{user2})
+           OR
+            (requester_id = #{user2} AND acceptor_id = #{user1})
+    </update>
+    <update id="updateNickNameByUsername">
+        UPDATE user
+        SET nickname = #{nickName}
+        WHERE
+            username = #{username}
+    </update>
+    <update id="updateUserProfile" parameterType="com.example.spsever.dto.UserProfileDTO">
+        UPDATE user
+        <set>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null ">telephone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+        </set>
+        WHERE username = #{username}
+    </update>
+    <update id="updateAvatarUrlByUsername">
+        UPDATE user
+        SET avatar = #{avatarUrl}
+        WHERE
+            username = #{username}
+    </update>
+    <delete id="removeFriend">
+        DELETE FROM friends
+        WHERE
+            (requester_id = #{user1} AND acceptor_id = #{user2}) OR
+            (requester_id = #{user2} AND acceptor_id = #{user1})
+    </delete>
+    <select id="getRequestFriends" parameterType="Integer"
+            resultType="Integer">
+        select requester_id from friends where acceptor_id=#{uid} and bi_directional=false
+    </select>
+    <select id="getTrueRequestFriends" parameterType="Integer"
+            resultType="Integer">
+        select requester_id from friends where acceptor_id=#{uid} and bi_directional=true
+    </select>
+    <select id="getAcceptFriends" parameterType="Integer"
+            resultType="Integer">
+        select acceptor_id from friends where requester_id=#{uid} and bi_directional=false
+    </select>
+    <select id="getTrueAcceptFriends" parameterType="Integer"
+            resultType="Integer">
+        select acceptor_id from friends where requester_id=#{uid} and bi_directional=true
+    </select>
+    <select id="getUserByUsername" parameterType="String"
+            resultType="com.example.spsever.domain.User">
+        select * from user where username=#{username}
+    </select>
+    <resultMap id="userProfileResultMap" type="com.example.spsever.dto.UserProfileDTO">
+        <result column="username" property="username"/>
+        <result column="nickname" property="nickname"/>
+        <result column="age" property="age"/>
+        <result column="gender" property="gender"/>
+        <result column="telephone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="avatar" property="avatar"/>
+    </resultMap>
+
+    <select id="getUserProfile"
+            parameterType="java.lang.String"
+            resultMap="userProfileResultMap">
+        select * from user where username = #{username}
+    </select>
+    <select id="getUsernameIdByUserId" resultType="java.lang.String">
+        select username from user where user_id=#{userId}
+    </select>
+    <select id="getUserProfileByUserId" resultMap="userProfileResultMap">
+        select * from user where user_id = #{userId}
+    </select>
+    <select id="getNickNameByUserId" resultType="java.lang.String">
+        select nickname from user where user_id=#{userId}
+    </select>
+
+
+</mapper>

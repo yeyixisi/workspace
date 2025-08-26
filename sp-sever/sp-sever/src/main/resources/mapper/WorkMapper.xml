@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.WorkMapper">
+
+    <resultMap id="WorkResultMap" type="com.example.spsever.domain.Work">
+        <id property="workId" column="work_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="teacherId" column="teacher_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="deadline" column="deadline"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="status" column="status"/>
+        <result property="maxScore" column="max_score"/>
+        <result property="attachments" column="attachments"/>
+        <result property="courseName" column="course_name"/>
+        <result property="teacherName" column="teacher_name"/>
+    </resultMap>
+
+    <!-- 插入作业 -->
+    <insert id="insertWork" parameterType="com.example.spsever.domain.Work" useGeneratedKeys="true" keyProperty="workId">
+        INSERT INTO work (course_id, teacher_id, title, description, deadline, create_time, update_time, status, max_score, attachments)
+        VALUES (#{courseId}, #{teacherId}, #{title}, #{description}, #{deadline}, #{createTime}, #{updateTime}, #{status}, #{maxScore}, #{attachments})
+    </insert>
+
+    <!-- 根据ID获取作业 -->
+    <select id="getWorkById" resultMap="WorkResultMap">
+        SELECT w.*, c.name as course_name, u.nikename as teacher_name
+        FROM work w
+        LEFT JOIN course c ON w.course_id = c.courseId
+        LEFT JOIN user u ON w.teacher_id = u.user_id
+        WHERE w.work_id = #{workId}
+    </select>
+
+    <!-- 根据课程ID获取作业列表 -->
+    <select id="getWorksByCourseId" resultMap="WorkResultMap">
+        SELECT w.*, c.name as course_name, u.nikename as teacher_name
+        FROM work w
+        LEFT JOIN course c ON w.course_id = c.courseId
+        LEFT JOIN user u ON w.teacher_id = u.user_id
+        WHERE w.course_id = #{courseId}
+        ORDER BY w.create_time DESC
+    </select>
+
+    <!-- 根据教师获取作业列表 -->
+    <select id="getWorksByTeacher" resultMap="WorkResultMap">
+        SELECT w.*, c.name as course_name, u.nikename as teacher_name
+        FROM work w
+        LEFT JOIN course c ON w.course_id = c.courseId
+        LEFT JOIN user u ON w.teacher_id = u.user_id
+        WHERE w.teacher_id = #{teacherId}
+        ORDER BY w.create_time DESC
+    </select>
+
+    <!-- 获取所有作业（分页） -->
+    <select id="getAllWorks" resultMap="WorkResultMap">
+        SELECT w.*, c.name as course_name, u.nikename as teacher_name
+        FROM work w
+        LEFT JOIN course c ON w.course_id = c.courseId
+        LEFT JOIN user u ON w.teacher_id = u.user_id
+        ORDER BY w.create_time DESC
+        <if test="offset != null and limit != null">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <!-- 更新作业 -->
+    <update id="updateWork" parameterType="com.example.spsever.domain.Work">
+        UPDATE work SET
+            title = #{title},
+            description = #{description},
+            deadline = #{deadline},
+            update_time = #{updateTime},
+            status = #{status},
+            max_score = #{maxScore},
+            attachments = #{attachments}
+        WHERE work_id = #{workId}
+    </update>
+
+    <!-- 删除作业 -->
+    <delete id="deleteWork">
+        DELETE FROM work WHERE work_id = #{workId}
+    </delete>
+
+    <!-- 根据状态获取作业 -->
+    <select id="getWorksByStatus" resultMap="WorkResultMap">
+        SELECT w.*, c.name as course_name, u.nikename as teacher_name
+        FROM work w
+        LEFT JOIN course c ON w.course_id = c.courseId
+        LEFT JOIN user u ON w.teacher_id = u.user_id
+        WHERE w.status = #{status}
+        ORDER BY w.create_time DESC
+    </select>
+
+    <!-- 获取即将到期的作业 -->
+    <select id="getWorksByDeadline" resultMap="WorkResultMap">
+        SELECT w.*, c.name as course_name, u.nikename as teacher_name
+        FROM work w
+        LEFT JOIN course c ON w.course_id = c.courseId
+        LEFT JOIN user u ON w.teacher_id = u.user_id
+        WHERE w.deadline &lt;= #{deadline} AND w.status = 1
+        ORDER BY w.deadline ASC
+    </select>
+
+    <!-- 统计教师的作业数量 -->
+    <select id="countWorksByTeacher" resultType="int">
+        SELECT COUNT(*) FROM work WHERE teacher_id = #{teacherId}
+    </select>
+
+    <!-- 统计课程的作业数量 -->
+    <select id="countWorksByCourse" resultType="int">
+        SELECT COUNT(*) FROM work WHERE course_id = #{courseId}
+    </select>
+
+</mapper>

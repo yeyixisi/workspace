@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.WorkSubmissionMapper">
+
+    <resultMap id="WorkSubmissionResultMap" type="com.example.spsever.domain.WorkSubmission">
+        <id property="submissionId" column="submission_id"/>
+        <result property="workId" column="work_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="content" column="content"/>
+        <result property="attachments" column="attachments"/>
+        <result property="submitTime" column="submit_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="score" column="score"/>
+        <result property="feedback" column="feedback"/>
+        <result property="gradeTime" column="grade_time"/>
+        <result property="status" column="status"/>
+        <result property="workTitle" column="work_title"/>
+        <result property="studentName" column="student_name"/>
+        <result property="studentUsername" column="student_username"/>
+        <result property="courseName" column="course_name"/>
+        <result property="deadline" column="deadline"/>
+    </resultMap>
+
+    <!-- 插入提交 -->
+    <insert id="insertSubmission" parameterType="com.example.spsever.domain.WorkSubmission" useGeneratedKeys="true" keyProperty="submissionId">
+        INSERT INTO work_submission (work_id, student_id, content, attachments, submit_time, update_time, status)
+        VALUES (#{workId}, #{studentId}, #{content}, #{attachments}, #{submitTime}, #{updateTime}, #{status})
+    </insert>
+
+    <!-- 根据ID获取提交 -->
+    <select id="getSubmissionById" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.submission_id = #{submissionId}
+    </select>
+
+    <!-- 根据作业ID和学生ID获取提交 -->
+    <select id="getSubmissionByWorkAndStudent" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.work_id = #{workId} AND ws.student_id = #{studentId}
+    </select>
+
+    <!-- 根据作业ID获取所有提交 -->
+    <select id="getSubmissionsByWork" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.work_id = #{workId}
+        ORDER BY ws.submit_time DESC
+    </select>
+
+    <!-- 根据学生ID获取提交列表 -->
+    <select id="getSubmissionsByStudent" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.student_id = #{studentId}
+        ORDER BY ws.submit_time DESC
+    </select>
+
+    <!-- 更新提交 -->
+    <update id="updateSubmission" parameterType="com.example.spsever.domain.WorkSubmission">
+        UPDATE work_submission SET
+            content = #{content},
+            attachments = #{attachments},
+            update_time = #{updateTime},
+            score = #{score},
+            feedback = #{feedback},
+            grade_time = #{gradeTime},
+            status = #{status}
+        WHERE submission_id = #{submissionId}
+    </update>
+
+    <!-- 删除提交 -->
+    <delete id="deleteSubmission">
+        DELETE FROM work_submission WHERE submission_id = #{submissionId}
+    </delete>
+
+    <!-- 批改作业 -->
+    <update id="gradeSubmission">
+        UPDATE work_submission SET
+            score = #{score},
+            feedback = #{feedback},
+            grade_time = NOW(),
+            status = 2
+        WHERE submission_id = #{submissionId}
+    </update>
+
+    <!-- 根据状态获取提交 -->
+    <select id="getSubmissionsByStatus" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.status = #{status}
+        ORDER BY ws.submit_time DESC
+    </select>
+
+    <!-- 统计作业的提交数量 -->
+    <select id="countSubmissionsByWork" resultType="int">
+        SELECT COUNT(*) FROM work_submission WHERE work_id = #{workId}
+    </select>
+
+    <!-- 统计学生的提交数量 -->
+    <select id="countSubmissionsByStudent" resultType="int">
+        SELECT COUNT(*) FROM work_submission WHERE student_id = #{studentId}
+    </select>
+
+    <!-- 获取未批改的提交 -->
+    <select id="getUngradedSubmissions" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.status = 1 AND ws.score IS NULL
+        ORDER BY ws.submit_time ASC
+    </select>
+
+    <!-- 获取逾期提交 -->
+    <select id="getOverdueSubmissions" resultMap="WorkSubmissionResultMap">
+        SELECT ws.*, w.title as work_title, w.deadline, u.nikename as student_name, u.username as student_username, c.name as course_name
+        FROM work_submission ws
+        LEFT JOIN work w ON ws.work_id = w.work_id
+        LEFT JOIN user u ON ws.student_id = u.user_id
+        LEFT JOIN course c ON w.course_id = c.courseId
+        WHERE ws.submit_time > w.deadline
+        ORDER BY ws.submit_time DESC
+    </select>
+
+</mapper>

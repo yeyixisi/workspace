@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.CourseMapper">
+    <insert id="addCourse" parameterType="com.example.spsever.domain.Course"
+            useGeneratedKeys="true" keyProperty="courseId">
+        insert into course (course_name,teacher_id,start_time,end_time)
+        VALUES (#{name},#{teacherId},#{startTime},#{endTime})
+    </insert>
+    <delete id="deleteCourse" parameterType="java.lang.String">
+        DELETE FROM course
+        WHERE course_name = #{course_name}
+    </delete>
+    <delete id="deleteCourseByTeacherIdAndCouseName">
+        DELETE FROM course
+        WHERE course_name = #{courseName} AND teacher_id = #{teacherId}
+    </delete>
+    <select id="getCourseByName" resultType="com.example.spsever.domain.Course" parameterType="String">
+        SELECT
+            course_id AS courseId,
+            course_name AS name,
+            teacher_id AS teacherId,
+            start_time AS startTime,
+            end_time AS endTime
+        FROM course
+        WHERE course_name = #{course_name}
+    </select>
+    <!-- 查询所有课程 -->
+    <select id="getCourses" resultType="com.example.spsever.domain.Course">
+        SELECT
+            course_id AS courseId,
+            course_name AS name,
+            teacher_id AS teacherId,
+            start_time AS startTime,
+            end_time AS endTime
+        FROM course
+    </select>
+    <!-- 根据教师ID查询课程 -->
+    <select id="getCoursesByTeacherId" resultType="com.example.spsever.domain.Course" parameterType="Integer">
+        SELECT
+        course_id AS courseId,
+        course_name AS name,
+        teacher_id AS teacherId,
+        start_time AS startTime,
+        end_time AS endTime
+        FROM course
+        WHERE teacher_id = #{teacherId}  <!-- 参数名需与方法参数名一致 -->
+    </select>
+    <!-- 根据课程名称查询课程ID -->
+    <select id="getCourseIdByName" resultType="Integer" parameterType="String">
+        SELECT course_id
+        FROM course
+        WHERE course_name = #{courseName}  <!-- 需确保课程名称唯一 -->
+    </select>
+    <!-- 根据课程名称查询课程ID -->
+    <select id="getCoursesByTeacherIdAndCouseName" resultType="com.example.spsever.domain.Course">
+        SELECT
+            course_id AS courseId,
+            course_name AS name,
+            teacher_id AS teacherId,
+            start_time AS startTime,
+            end_time AS endTime
+        FROM course
+        WHERE teacher_id = #{teacherId}  <!-- 关联教师ID -->
+        AND course_name = #{courseName}
+    </select>
+    <select id="getCourseById" resultType="com.example.spsever.domain.Course">
+        SELECT
+            course_id AS courseId,
+            course_name AS name,
+            teacher_id AS teacherId,
+            start_time AS startTime,
+            end_time AS endTime
+        FROM course
+        WHERE course_id = #{courseId}
+    </select>
+    <select id="getTeeacherIdByCourseId" resultType="java.lang.Integer">
+        SELECT teacher_id from course where course_id = #{courseId}
+    </select>
+    
+    <!-- 根据学生ID获取课程ID列表 -->
+    <select id="getStudentCourseIds" resultType="Integer">
+        SELECT DISTINCT sc.course_id
+        FROM student_course sc
+        WHERE sc.student_id = #{studentId} AND sc.status = 0
+    </select>
+</mapper>

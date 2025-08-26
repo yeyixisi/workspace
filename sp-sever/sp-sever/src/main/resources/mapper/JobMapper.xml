@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.JobMapper">
+    <insert id="addJob">
+        insert into job (course_id,description,deadline,title,pdf_path)
+        VALUES (#{courseId},#{description},#{deadline},#{title},#{url})
+    </insert>
+    <select id="getJobs" resultType="com.example.spsever.dto.JobDTO">
+        SELECT title, description, deadline, course_id AS courseId, pdf_path AS url
+        FROM job
+        <where>
+            <if test="list != null and list.size > 0">
+                course_id IN
+                <foreach collection="list" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="list == null or list.size == 0">
+                1 = 0
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.GradeMapper">
+
+    <resultMap id="GradeResultMap" type="com.example.spsever.domain.Grade">
+        <id property="gradeId" column="grade_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="workId" column="work_id"/>
+        <result property="score" column="score"/>
+        <result property="maxScore" column="max_score"/>
+        <result property="feedback" column="feedback"/>
+        <result property="gradeTime" column="grade_time"/>
+        <result property="graderId" column="grader_id"/>
+        <result property="studentName" column="student_name"/>
+        <result property="studentUsername" column="student_username"/>
+        <result property="courseName" column="course_name"/>
+        <result property="workTitle" column="work_title"/>
+        <result property="graderName" column="grader_name"/>
+    </resultMap>
+
+    <!-- 插入成绩 -->
+    <insert id="insertGrade" parameterType="com.example.spsever.domain.Grade" useGeneratedKeys="true" keyProperty="gradeId">
+        INSERT INTO grade (student_id, course_id, work_id, score, max_score, feedback, grade_time, grader_id)
+        VALUES (#{studentId}, #{courseId}, #{workId}, #{score}, #{maxScore}, #{feedback}, #{gradeTime}, #{graderId})
+    </insert>
+
+    <!-- 根据ID获取成绩 -->
+    <select id="getGradeById" resultMap="GradeResultMap">
+        SELECT g.*, 
+               u1.nikename as student_name, 
+               u1.username as student_username,
+               c.name as course_name,
+               w.title as work_title,
+               u2.nikename as grader_name
+        FROM grade g
+        LEFT JOIN user u1 ON g.student_id = u1.user_id
+        LEFT JOIN course c ON g.course_id = c.courseId
+        LEFT JOIN work w ON g.work_id = w.work_id
+        LEFT JOIN user u2 ON g.grader_id = u2.user_id
+        WHERE g.grade_id = #{gradeId}
+    </select>
+
+    <!-- 根据学生和课程获取成绩 -->
+    <select id="getGradesByStudentAndCourse" resultMap="GradeResultMap">
+        SELECT g.*, 
+               u1.nikename as student_name, 
+               u1.username as student_username,
+               c.name as course_name,
+               w.title as work_title,
+               u2.nikename as grader_name
+        FROM grade g
+        LEFT JOIN user u1 ON g.student_id = u1.user_id
+        LEFT JOIN course c ON g.course_id = c.courseId
+        LEFT JOIN work w ON g.work_id = w.work_id
+        LEFT JOIN user u2 ON g.grader_id = u2.user_id
+        WHERE g.student_id = #{studentId} AND g.course_id = #{courseId}
+        ORDER BY g.grade_time DESC
+    </select>
+
+    <!-- 根据学生获取所有成绩 -->
+    <select id="getGradesByStudent" resultMap="GradeResultMap">
+        SELECT g.*, 
+               u1.nikename as student_name, 
+               u1.username as student_username,
+               c.name as course_name,
+               w.title as work_title,
+               u2.nikename as grader_name
+        FROM grade g
+        LEFT JOIN user u1 ON g.student_id = u1.user_id
+        LEFT JOIN course c ON g.course_id = c.courseId
+        LEFT JOIN work w ON g.work_id = w.work_id
+        LEFT JOIN user u2 ON g.grader_id = u2.user_id
+        WHERE g.student_id = #{studentId}
+        ORDER BY g.grade_time DESC
+    </select>
+
+    <!-- 根据课程获取所有成绩 -->
+    <select id="getGradesByCourse" resultMap="GradeResultMap">
+        SELECT g.*, 
+               u1.nikename as student_name, 
+               u1.username as student_username,
+               c.name as course_name,
+               w.title as work_title,
+               u2.nikename as grader_name
+        FROM grade g
+        LEFT JOIN user u1 ON g.student_id = u1.user_id
+        LEFT JOIN course c ON g.course_id = c.courseId
+        LEFT JOIN work w ON g.work_id = w.work_id
+        LEFT JOIN user u2 ON g.grader_id = u2.user_id
+        WHERE g.course_id = #{courseId}
+        ORDER BY g.score DESC
+    </select>
+
+    <!-- 根据作业获取所有成绩 -->
+    <select id="getGradesByWork" resultMap="GradeResultMap">
+        SELECT g.*, 
+               u1.nikename as student_name, 
+               u1.username as student_username,
+               c.name as course_name,
+               w.title as work_title,
+               u2.nikename as grader_name
+        FROM grade g
+        LEFT JOIN user u1 ON g.student_id = u1.user_id
+        LEFT JOIN course c ON g.course_id = c.courseId
+        LEFT JOIN work w ON g.work_id = w.work_id
+        LEFT JOIN user u2 ON g.grader_id = u2.user_id
+        WHERE g.work_id = #{workId}
+        ORDER BY g.score DESC
+    </select>
+
+    <!-- 更新成绩 -->
+    <update id="updateGrade" parameterType="com.example.spsever.domain.Grade">
+        UPDATE grade SET
+            score = #{score},
+            max_score = #{maxScore},
+            feedback = #{feedback},
+            grade_time = #{gradeTime},
+            grader_id = #{graderId}
+        WHERE grade_id = #{gradeId}
+    </update>
+
+    <!-- 删除成绩 -->
+    <delete id="deleteGrade">
+        DELETE FROM grade WHERE grade_id = #{gradeId}
+    </delete>
+
+    <!-- 获取学生平均成绩 -->
+    <select id="getAverageGradeByStudent" resultType="Double">
+        SELECT AVG(CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) 
+        FROM grade 
+        WHERE student_id = #{studentId}
+    </select>
+
+    <!-- 获取课程平均成绩 -->
+    <select id="getAverageGradeByCourse" resultType="Double">
+        SELECT AVG(CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) 
+        FROM grade 
+        WHERE course_id = #{courseId}
+    </select>
+
+    <!-- 获取作业平均成绩 -->
+    <select id="getAverageGradeByWork" resultType="Double">
+        SELECT AVG(CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) 
+        FROM grade 
+        WHERE work_id = #{workId}
+    </select>
+
+    <!-- 统计各等级人数 -->
+    <select id="getGradeDistribution" resultMap="GradeResultMap">
+        SELECT 
+            CASE 
+                WHEN (CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) >= 90 THEN 'A'
+                WHEN (CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) >= 80 THEN 'B'
+                WHEN (CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) >= 70 THEN 'C'
+                WHEN (CAST(score AS DECIMAL(5,2)) / CAST(max_score AS DECIMAL(5,2)) * 100) >= 60 THEN 'D'
+                ELSE 'F'
+            END as grade_level,
+            COUNT(*) as count
+        FROM grade 
+        WHERE course_id = #{courseId}
+        GROUP BY grade_level
+        ORDER BY grade_level
+    </select>
+
+</mapper>

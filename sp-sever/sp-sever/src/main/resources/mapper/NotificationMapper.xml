@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.NotificationMapper">
+
+    <resultMap id="NotificationResultMap" type="com.example.spsever.domain.Notification">
+        <id property="notificationId" column="notification_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="type" column="type"/>
+        <result property="relatedId" column="related_id"/>
+        <result property="relatedType" column="related_type"/>
+        <result property="isRead" column="is_read"/>
+        <result property="createTime" column="create_time"/>
+        <result property="readTime" column="read_time"/>
+        <result property="username" column="username"/>
+        <result property="senderName" column="sender_name"/>
+    </resultMap>
+
+    <!-- 插入通知 -->
+    <insert id="insertNotification" parameterType="com.example.spsever.domain.Notification" useGeneratedKeys="true" keyProperty="notificationId">
+        INSERT INTO notification (user_id, title, content, type, related_id, related_type, is_read, create_time)
+        VALUES (#{userId}, #{title}, #{content}, #{type}, #{relatedId}, #{relatedType}, #{isRead}, #{createTime})
+    </insert>
+
+    <!-- 根据ID获取通知 -->
+    <select id="getNotificationById" resultMap="NotificationResultMap">
+        SELECT n.*, u.username
+        FROM notification n
+        LEFT JOIN user u ON n.user_id = u.user_id
+        WHERE n.notification_id = #{notificationId}
+    </select>
+
+    <!-- 根据用户ID获取通知列表 -->
+    <select id="getNotificationsByUser" resultMap="NotificationResultMap">
+        SELECT n.*, u.username
+        FROM notification n
+        LEFT JOIN user u ON n.user_id = u.user_id
+        WHERE n.user_id = #{userId}
+        ORDER BY n.create_time DESC
+    </select>
+
+    <!-- 获取未读通知 -->
+    <select id="getUnreadNotifications" resultMap="NotificationResultMap">
+        SELECT n.*, u.username
+        FROM notification n
+        LEFT JOIN user u ON n.user_id = u.user_id
+        WHERE n.user_id = #{userId} AND n.is_read = 0
+        ORDER BY n.create_time DESC
+    </select>
+
+    <!-- 标记通知为已读 -->
+    <update id="markAsRead">
+        UPDATE notification SET
+            is_read = 1,
+            read_time = NOW()
+        WHERE notification_id = #{notificationId}
+    </update>
+
+    <!-- 批量标记为已读 -->
+    <update id="markAllAsRead">
+        UPDATE notification SET
+            is_read = 1,
+            read_time = NOW()
+        WHERE user_id = #{userId} AND is_read = 0
+    </update>
+
+    <!-- 删除通知 -->
+    <delete id="deleteNotification">
+        DELETE FROM notification WHERE notification_id = #{notificationId}
+    </delete>
+
+    <!-- 根据类型获取通知 -->
+    <select id="getNotificationsByType" resultMap="NotificationResultMap">
+        SELECT n.*, u.username
+        FROM notification n
+        LEFT JOIN user u ON n.user_id = u.user_id
+        WHERE n.user_id = #{userId} AND n.type = #{type}
+        ORDER BY n.create_time DESC
+    </select>
+
+    <!-- 统计未读通知数量 -->
+    <select id="countUnreadNotifications" resultType="int">
+        SELECT COUNT(*) FROM notification WHERE user_id = #{userId} AND is_read = 0
+    </select>
+
+    <!-- 批量创建通知 -->
+    <insert id="batchInsertNotifications" parameterType="list">
+        INSERT INTO notification (user_id, title, content, type, related_id, related_type, is_read, create_time)
+        VALUES
+        <foreach collection="notifications" item="notification" separator=",">
+            (#{notification.userId}, #{notification.title}, #{notification.content}, #{notification.type}, 
+             #{notification.relatedId}, #{notification.relatedType}, #{notification.isRead}, #{notification.createTime})
+        </foreach>
+    </insert>
+
+    <!-- 清理过期通知 -->
+    <delete id="deleteExpiredNotifications">
+        DELETE FROM notification 
+        WHERE create_time &lt; DATE_SUB(NOW(), INTERVAL #{days} DAY)
+    </delete>
+
+</mapper>

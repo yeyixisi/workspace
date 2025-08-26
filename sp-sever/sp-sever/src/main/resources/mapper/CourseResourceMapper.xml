@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.spsever.mapper.CourseResourceMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.spsever.domain.CourseResource">
+            <id property="resourceId" column="resource_id" />
+            <result property="courseId" column="course_id" />
+            <result property="url" column="url" />
+            <result property="resourceType" column="resource_type" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        resource_id,course_id,url,resource_type
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from course_resource
+        where  resource_id = #{resourceId} 
+    </select>
+    <select id="selectUrlByCourseIdAndType" resultType="java.lang.String">
+        select
+            url
+        from course_resource
+        where course_id=#{courseId} and resource_type=#{type}
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from course_resource
+        where  resource_id = #{resourceId} 
+    </delete>
+    <insert id="insert" keyColumn="resource_id" keyProperty="resourceId" parameterType="com.example.spsever.domain.CourseResource" useGeneratedKeys="true">
+        insert into course_resource
+        ( resource_id,course_id,url,resource_type)
+        values (#{resourceId},#{courseId},#{url},#{resourceType})
+    </insert>
+    <insert id="insertSelective" keyColumn="resource_id" keyProperty="resourceId" parameterType="com.example.spsever.domain.CourseResource" useGeneratedKeys="true">
+        insert into course_resource
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="resourceId != null">resource_id,</if>
+                <if test="courseId != null">course_id,</if>
+                <if test="url != null">url,</if>
+                <if test="resourceType != null">resource_type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="resourceId != null">#{resourceId},</if>
+                <if test="courseId != null">#{courseId},</if>
+                <if test="url != null">#{url},</if>
+                <if test="resourceType != null">#{resourceType},</if>
+        </trim>
+    </insert>
+    <insert id="insertResource">
+        insert into course_resource
+            ( course_id,url,resource_type)
+        values (#{courseId},#{url},#{type})
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.spsever.domain.CourseResource">
+        update course_resource
+        <set>
+                <if test="courseId != null">
+                    course_id = #{courseId},
+                </if>
+                <if test="url != null">
+                    url = #{url},
+                </if>
+                <if test="resourceType != null">
+                    resource_type = #{resourceType},
+                </if>
+        </set>
+        where   resource_id = #{resourceId} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.example.spsever.domain.CourseResource">
+        update course_resource
+        set 
+            course_id =  #{courseId},
+            url =  #{url},
+            resource_type =  #{resourceType}
+        where   resource_id = #{resourceId} 
+    </update>
+</mapper>
